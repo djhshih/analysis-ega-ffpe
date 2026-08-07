@@ -163,17 +163,10 @@ evaluate_sample_set(
 	ffpe_tumoral = ffpe_tumoral,
 	frozen_tumoral = frozen_tumoral,
 	model_name = model_name,
-	ffpe_snvf_dir = "../ffpe-snvf/EGAD00001004066/somatic_filtered",
-	ground_truth_dir = "../ground-truth/EGAD00001004066/somatic_filtered"
+	ffpe_snvf_dir = "../ffpe-snvf/EGAD00001004066/somatic_filtered-exome-blacklist-micr1234",
+	ground_truth_dir = "../ground-truth/EGAD00001004066/somatic_filtered-exome-blacklist"
 )
 
-evaluate_sample_set(
-	ffpe_tumoral = ffpe_tumoral,
-	frozen_tumoral = frozen_tumoral,
-	model_name = model_name,
-	ffpe_snvf_dir = "../ffpe-snvf/EGAD00001004066/somatic_filtered-exome",
-	ground_truth_dir = "../ground-truth/EGAD00001004066/somatic_filtered-exome"
-)
 
 evaluate_sample_set(
 	ffpe_tumoral = ffpe_tumoral,
@@ -183,11 +176,22 @@ evaluate_sample_set(
 	ground_truth_dir = "../ground-truth/EGAD00001004066/somatic_filtered-exome-blacklist"
 )
 
+
 evaluate_sample_set(
 	ffpe_tumoral = ffpe_tumoral,
 	frozen_tumoral = frozen_tumoral,
 	model_name = model_name,
-	ffpe_snvf_dir = "../ffpe-snvf/EGAD00001004066/somatic_filtered-exome-blacklist-micr1234",
-	ground_truth_dir = "../ground-truth/EGAD00001004066/somatic_filtered-exome-blacklist"
+	ffpe_snvf_dir = "../ffpe-snvf/EGAD00001004066/somatic_filtered-exome",
+	ground_truth_dir = "../ground-truth/EGAD00001004066/somatic_filtered-exome"
 )
+
+
+evaluate_sample_set(
+	ffpe_tumoral = ffpe_tumoral,
+	frozen_tumoral = frozen_tumoral,
+	model_name = model_name,
+	ffpe_snvf_dir = "../ffpe-snvf/EGAD00001004066/somatic_filtered",
+	ground_truth_dir = "../ground-truth/EGAD00001004066/somatic_filtered"
+)
+
 
