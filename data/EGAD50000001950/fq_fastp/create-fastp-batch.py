@@ -5,7 +5,7 @@ import re
 from collections import defaultdict
 
 # %%
-fq_paths = list(Path("fq").glob("*.fastq.gz"))
+fq_paths = list(Path("../fq").glob("*.fastq.gz"))
 
 # %%
 fq_paths
@@ -31,7 +31,7 @@ for sample_id, reads in pairs.items():
     assert "1" in reads and "2" in reads, f"Missing mate for {sample_id}: {reads}"
 
 # %%
-outdir_root = Path("fq_fastp").resolve()
+outdir_root = Path(".").resolve()
 outdir_root.mkdir(parents=True, exist_ok=True)
 
 script_path = outdir_root / "scripts"
