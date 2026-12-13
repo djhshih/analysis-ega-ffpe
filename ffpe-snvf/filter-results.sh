@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 
-set -euox pipefail
+set -euo pipefail
 
-python non-exome-exclusion.py
-python blacklist-exclusion.py
-python micr-exclusion.py
+python exclude_all.py
