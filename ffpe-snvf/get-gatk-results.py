@@ -1,46 +1,75 @@
-import polars as pl
+#!/usr/bin/env python3
+"""Extract GATK orientation-bias mixture-model scores from Mutect2 VCFs."""
+
+from __future__ import annotations
+
+import argparse
 from pathlib import Path
+
+import polars as pl
 import vcformer as vcf
 from tqdm import tqdm
 
-repo_root = Path("..")
+import dataset_config as cfg
 
-## Functions
+
 def get_gatk_obmm(vcf_path: Path) -> pl.DataFrame:
-	"""Reads VCF and returns the GATK Oritentation Bias mixture model's probability score and prediction"""
+	"""Read a Mutect2 VCF and return the GATK OBMM probability score."""
 	gatk_obmm = (
 		vcf.read_vcf_as_polars(vcf_path, info_fields=["ROQ"], sample_fields=[])
 		.explode("filters", "alts")
-		.rename({"filters" : "filter", "alts" : "alt"})
+		.rename({"filters": "filter", "alts": "alt"})
 		.rename(lambda x: x.lower())
 		.select("chrom", "pos", "ref", "alt", "filter", "roq")
-		.with_columns(obmm_prob = 1 - (10 ** ( -pl.col("roq") / 10 )))
+		.with_columns(obmm_prob=1 - (10 ** (-pl.col("roq") / 10)))
 	)
-
 	return gatk_obmm
 
 
-def process_dataset(dataset: str = "EGAD00001004066", variant_set: str = "somatic_filtered") -> None:
-	"""Read the variant and filter columns from VCF and write 
-	a table for evaluating the gatk orientation bias mixture model.
-
-	Parameters:
-		dataset: Dataset identifier (e.g. 'EGAD00001004066').
-		variant_set: Variant set folder name (e.g. 'somatic_filtered').
-	"""
+def process_dataset(dataset: str, variant_set: str) -> None:
 	print(f"Processing Dataset : {dataset} | Variant Set : {variant_set}")
+	outdir_root = cfg.model_dir(dataset, variant_set, "gatk-obmm")
+	samples = cfg.get_ffpe_tumors(dataset)
+	for sample_name in tqdm(samples):
+		vcf_path = cfg.vcf_path(dataset, variant_set, sample_name)
+		if not vcf_path.exists():
+			print(f"[warn] VCF missing for {sample_name}: {vcf_path}")
+			continue
+		outdir = outdir_root / sample_name
+		outdir.mkdir(parents=True, exist_ok=True)
+		gatk_res = get_gatk_obmm(vcf_path)
+		gatk_res.write_csv(outdir / f"{sample_name}.gatk-obmm.tsv", separator="\t")
 
-	outdir_root = (repo_root / "ffpe-snvf" / dataset / variant_set / "gatk-obmm")
-	vcf_paths = list((repo_root / "vcf" / dataset / variant_set).glob("*/*FFPE*.vcf.gz"))
 
-	for path in tqdm(vcf_paths):
-		sample_name = path.parent.name
-		outdir = (outdir_root / sample_name)
-		outdir.mkdir(exist_ok=True, parents=True)
+def main() -> None:
+	parser = argparse.ArgumentParser(description=__doc__)
+	parser.add_argument(
+		"--dataset",
+		action="append",
+		default=None,
+		help="Dataset accession; repeat for multiple datasets (default: all configured datasets).",
+	)
+	parser.add_argument(
+		"--variant-set",
+		action="append",
+		default=None,
+		help="Variant set under vcf/<dataset>; repeat for multiple sets (default: each dataset's base variant set).",
+	)
+	args = parser.parse_args()
 
-		gatk_res = get_gatk_obmm(path)
-		gatk_res.write_csv((outdir / sample_name).with_suffix(".gatk-obmm.tsv"), separator="\t")
+	datasets = args.dataset or list(cfg.DATASETS)
+	if args.variant_set and not args.dataset:
+		parser.error("--variant-set requires --dataset")
 
-## Get GATK OBMM results
-process_dataset(dataset = "EGAD00001004066", variant_set = "somatic_filtered")
+	if args.variant_set:
+		for dataset in datasets:
+			for variant_set in args.variant_set:
+				process_dataset(dataset, variant_set)
+		return
 
+	for dataset in datasets:
+		process_dataset(dataset, cfg.get_config(dataset)["base_variant_set"])
+
+
+if __name__ == "__main__":
+	main()

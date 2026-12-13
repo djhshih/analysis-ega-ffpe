@@ -13,8 +13,11 @@
 **/*.vcf*
 evaluations_*
 *script*
+!ffpe-snvf/create_*.py
 *.rg.txt
 *.fq
 *.pdf
 *.bed*
 *sbatch*
+*.log
+job
