@@ -18,8 +18,7 @@ model_snvf_ext <- c(
 	firevat = "tsv",
 	fifa = "tsv",
 	"gatk-fbob" = "tsv",
-	deepsomatic = "tsv",
-	microsec = "tsv"
+	deepsomatic = "tsv"
 )
 
 #' Evaluate a set of FFPE tumor samples against matched frozen ground truth.
