@@ -21,8 +21,9 @@ for (variant_set in egad50000001950_variant_sets) {
 	)
 }
 
-# EGAD00001004066: exome, blacklist, and MicroSEC-cleaned branches. The
-# MicroSEC-cleaned branch is evaluated against the blacklist ground truth.
+# EGAD00001004066: exome, blacklist, and MicroSEC-cleaned branches all reuse
+# the exome ground truth; the other branches only remove interval-filtered
+# variants.
 egad00001004066_variant_sets <- c(
 	"somatic_filtered-exome",
 	"somatic_filtered-exome-blacklist",
@@ -30,15 +31,10 @@ egad00001004066_variant_sets <- c(
 )
 
 for (variant_set in egad00001004066_variant_sets) {
-	ground_truth_variant_set <- if (variant_set == "somatic_filtered-exome-blacklist-micr1234") {
-		"somatic_filtered-exome-blacklist"
-	} else {
-		variant_set
-	}
 	run_model_eval(
 		model_name = "mobsnvf",
 		dataset = "EGAD00001004066",
 		ffpe_snvf_variant_set = variant_set,
-		ground_truth_variant_set = ground_truth_variant_set
+		ground_truth_variant_set = "somatic_filtered-exome"
 	)
 }

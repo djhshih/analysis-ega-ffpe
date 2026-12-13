@@ -21,6 +21,32 @@ model_snvf_ext <- c(
 	deepsomatic = "tsv"
 )
 
+#' Read a ground-truth table, preferring parquet over legacy TSV.
+read_ground_truth <- function(ground_truth_dir, sample_name) {
+	parquet_path <- file.path(
+		ground_truth_dir, sample_name,
+		paste0(sample_name, ".ground-truth.parquet")
+	)
+	tsv_path <- file.path(
+		ground_truth_dir, sample_name,
+		paste0(sample_name, ".ground-truth.tsv")
+	)
+	path <- if (file.exists(parquet_path)) parquet_path else tsv_path
+	if (!file.exists(path)) {
+		stop(sprintf(
+			"Ground-truth table not found for %s at %s or %s",
+			sample_name, parquet_path, tsv_path
+		))
+	}
+	df <- if (grepl("\\.parquet$", path)) {
+		as.data.frame(arrow::read_parquet(path))
+	} else {
+		arrow::read_delim_arrow(path, delim = "\t")
+	}
+	df$truth <- as.logical(df$truth)
+	df
+}
+
 #' Evaluate a set of FFPE tumor samples against matched frozen ground truth.
 evaluate_sample_set <- function(
 	ffpe_tumoral,
@@ -81,11 +107,7 @@ evaluate_sample_set <- function(
 			next
 		}
 
-		ground_truth <- arrow::read_delim_arrow(file.path(
-			ground_truth_dir, sample_name,
-			sprintf("%s.ground-truth.tsv", sample_name)
-		), delim = "\t")
-		ground_truth$truth <- as.logical(ground_truth$truth)
+		ground_truth <- read_ground_truth(ground_truth_dir, sample_name)
 
 		d <- tryCatch(
 			arrow::read_delim_arrow(snvf_path, delim = "\t"),

@@ -8,6 +8,7 @@ from tqdm import tqdm
 from scipy.spatial.distance import jensenshannon
 import matplotlib.pyplot as plt
 import seaborn as sns
+from pathlib import Path
 from typing import Optional, Union, Tuple
 
 ## Local Dependencies
@@ -283,7 +284,24 @@ def ffpesig_correct(trinuc_context_count: np.ndarray) -> np.ndarray:
 ref_fasta_path = f"{repo_root}/data/ref/Homo_sapiens_assembly38.fasta"
 ffpe_snvf_root = f"{repo_root}/ffpe-snvf"
 ground_truth_root = f"{repo_root}/ground-truth"
+master_ground_truth_variant_set = {
+	"EGAD00001004066": "somatic_filtered-exome",
+	"EGAD50000001950": "filtered_pass-orientation-exome",
+}
 fp_cut = 1e-10
+
+
+def read_ground_truth_table(dataset: str, sample_name: str) -> pl.DataFrame:
+	"""Read the master ground truth, preferring parquet over legacy TSV."""
+	variant_set = master_ground_truth_variant_set[dataset]
+	base = Path(ground_truth_root) / dataset / variant_set / sample_name
+	parquet_path = base / f"{sample_name}.ground-truth.parquet"
+	tsv_path = base / f"{sample_name}.ground-truth.tsv"
+	if parquet_path.exists():
+		return pl.read_parquet(parquet_path)
+	if tsv_path.exists():
+		return pl.read_csv(tsv_path, separator="\t")
+	raise FileNotFoundError(f"Ground truth not found for {dataset}/{sample_name}")
 
 ## Convert Wide to long
 sample_type_map = {
@@ -307,8 +325,7 @@ def process_dataset(dataset: str, variant_set: str, annot_path: str) -> None:
 
 		ffpe = pl.read_csv(path, separator="\t").pipe(snv_filter)
 
-		truth_path = (f"{ground_truth_root}/{dataset}/{variant_set}/{sample_name}/{sample_name}.ground-truth.tsv").replace("-micr1234", "")
-		truth_set = pl.read_csv(truth_path, separator="\t").filter(pl.col("truth"))
+		truth_set = read_ground_truth_table(dataset, sample_name).filter(pl.col("truth"))
 		ground_truth = get_ground_truth(ffpe, truth_set)
 
 		mobsnvf_path = f"{ffpe_snvf_root}/{dataset}/{variant_set}/mobsnvf/{sample_name}/{sample_name}.mobsnvf.snv"
