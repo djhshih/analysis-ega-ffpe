@@ -88,7 +88,7 @@ def process_dataset(dataset: str, variant_set: str) -> None:
 		outdir = repo_root / "ground-truth" / dataset / variant_set / ffpe_sample_name
 		outdir.mkdir(parents=True, exist_ok=True)
 		outpath = outdir / f"{ffpe_sample_name}.ground-truth.parquet"
-		ffpe.write_parquet(outpath)
+		ffpe.write_parquet(outpath, compression = "snappy")
 		logging.info(f"\tGround-truth written to: {outpath}")
 
 
