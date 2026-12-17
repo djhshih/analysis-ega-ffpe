@@ -16,7 +16,7 @@ eval_dirs = c(
 )
 
 ## List name of models that were evaluated. 
-models <- c("all-models", "mobsnvf", "vafsnvf", "sobdetector", "gatk-obmm", "ideafix", "ffpolish", "ffperase", "firevat", "fifa", "gatk-fbob", "deepsomatic")
+models <- c("all-models", "mobsnvf", "vafsnvf", "sobdetector", "gatk-obmm", "ideafix", "ffpolish", "ffperase", "firevat", "fifa", "gatk-fbob", "deepsomatic", "ciscall")
 
 for (eval_dir in eval_dirs){
 

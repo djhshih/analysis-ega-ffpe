@@ -29,7 +29,8 @@ models <- c(
 	"firevat" = "FIREVAT",
 	"fifa" = "FIFA",
 	"gatk-fbob" = "GATK-FBOB",
-	"deepsomatic" = "DeepSomatic"
+	"deepsomatic" = "DeepSomatic",
+	"ciscall" = "cisCall"
 )
 
 # `model` is stored as a factor whose levels are alphabetical. Indexing the

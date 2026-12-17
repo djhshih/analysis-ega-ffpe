@@ -18,7 +18,8 @@ model_snvf_ext <- c(
 	firevat = "tsv",
 	fifa = "tsv",
 	"gatk-fbob" = "tsv",
-	deepsomatic = "tsv"
+	deepsomatic = "tsv",
+	ciscall = "tsv"
 )
 
 #' Read a ground-truth table, preferring parquet over legacy TSV.
